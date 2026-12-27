@@ -25,8 +25,16 @@ jobs:
       - name: Core tests (engine, Live Set export/import)
         run: ./gradlew :core:test --stacktrace
 
-      - name: Build APKs
-        run: ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
+      - name: Build APKs and the Google Play bundle
+        env:
+          SPECTRASEQ_VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease --stacktrace
+
+      - name: Upload the bundle (sign it with the upload key before sending it to Google Play)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpectraSeq-bundle
+          path: app/build/outputs/bundle/release/*.aab
 
       - name: Upload test reports
         if: failure()
