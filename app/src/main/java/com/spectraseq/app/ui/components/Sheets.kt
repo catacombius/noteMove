@@ -149,9 +149,28 @@ fun AppSettingsSheet(vm: StudioViewModel, onDismiss: () -> Unit) {
             BleMidiSection(vm)
             AudioSection(vm)
             KeyboardMouseSection(vm)
+            AboutSection()
             Spacer(Modifier.height(24.dp))
         }
     }
+}
+
+/** Google Play asks for a link to the privacy policy inside the app as well as on the store page. */
+private const val PRIVACY_URL = "https://github.com/catacombius/noteMove/blob/claude/ableton-android-app-90ouob/PRIVACY.md"
+
+@Composable
+private fun AboutSection() {
+    val context = LocalContext.current
+    SectionTitle("About")
+    Text(
+        "SpectraSeq is an independent app. It isn't affiliated with or endorsed by Ableton. Ableton and Live are trademarks of Ableton AG.",
+        fontSize = 12.sp, color = NM.textDim,
+    )
+    TextButton({
+        runCatching {
+            context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL)))
+        }
+    }) { Text("Privacy policy") }
 }
 
 /** Render to audio, or export to Ableton Live (a zipped Live project folder or just the .als), shared or saved. */
